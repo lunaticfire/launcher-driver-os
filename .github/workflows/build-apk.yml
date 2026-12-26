@@ -75,5 +75,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DriveOS-Launcher-APK
-          path: DriveOS-Launcher-v1.2-android7.1+.apk
+          path: DriveOS-Launcher-v1.2-android7.0+.apk
           if-no-files-found: error

@@ -8,8 +8,8 @@ android {
 
     defaultConfig {
         applicationId "com.rustcar.launcher"
-        // Supports Android 7.1 (Nougat MR1, API 25) all the way through Android 16 (API 36)
-        minSdk 25
+        // Supports Android 7.0 (Nougat, API 24) all the way through Android 16 (API 36)
+        minSdk 24
         targetSdk 34
         versionCode 1
         versionName "1.0.0"

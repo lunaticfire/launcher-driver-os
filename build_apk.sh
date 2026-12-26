@@ -22,7 +22,7 @@ fi
 echo "==> Using Android NDK: $NDK_DIR"
 mkdir -p "$JNI_LIBS/armeabi-v7a" "$JNI_LIBS/arm64-v8a" "$JNI_LIBS/x86" "$JNI_LIBS/x86_64"
 
-# Cross-compile Rust core library for all 4 Android ABIs (Android 7.1 API 25+ with 16KB page alignment for Android 15/16!)
+# Cross-compile Rust core library for all 4 Android ABIs (Android 7.0 API 24+ with 16KB page alignment for Android 15/16!)
 build_abi() {
     local rust_target="$1"
     local abi="$2"
@@ -40,12 +40,12 @@ build_abi() {
     ls -lh "$JNI_LIBS/$abi/libcarlauncher.so"
 }
 
-build_abi "armv7-linux-androideabi" "armeabi-v7a" "armv7a-linux-androideabi25-clang"
-build_abi "aarch64-linux-android"   "arm64-v8a"   "aarch64-linux-android25-clang"
-build_abi "i686-linux-android"      "x86"         "i686-linux-android25-clang"
-build_abi "x86_64-linux-android"    "x86_64"      "x86_64-linux-android25-clang"
+build_abi "armv7-linux-androideabi" "armeabi-v7a" "armv7a-linux-androideabi24-clang"
+build_abi "aarch64-linux-android"   "arm64-v8a"   "aarch64-linux-android24-clang"
+build_abi "i686-linux-android"      "x86"         "i686-linux-android24-clang"
+build_abi "x86_64-linux-android"    "x86_64"      "x86_64-linux-android24-clang"
 
-echo "==> Packaging APK with official Android SDK Build Tools (zero bloat, minSdk 25 -> targetSdk 34)..."
+echo "==> Packaging APK with official Android SDK Build Tools (zero bloat, minSdk 24 -> targetSdk 34)..."
 rm -rf "$BUILD_OUT"
 mkdir -p "$BUILD_OUT/res_flat" "$BUILD_OUT/gen" "$BUILD_OUT/classes" "$BUILD_OUT/dex" "$BUILD_OUT/stage"
 
@@ -58,14 +58,14 @@ mkdir -p "$BUILD_OUT/res_flat" "$BUILD_OUT/gen" "$BUILD_OUT/classes" "$BUILD_OUT
     -I "$PLATFORM_JAR" \
     --manifest "$APP_MAIN/AndroidManifest.xml" \
     --java "$BUILD_OUT/gen" \
-    --min-sdk-version 25 \
+    --min-sdk-version 24 \
     --target-sdk-version 34 \
     --version-code 12 \
     --version-name "1.2" \
     --auto-add-overlay \
     "$BUILD_OUT/res_flat/resources.zip"
 
-# 3. Compile ultra-thin Java bridge (Java 8 bytecode for full Android 7.1+ compatibility)
+# 3. Compile ultra-thin Java bridge (Java 8 bytecode for full Android 7.0+ compatibility)
 find "$APP_MAIN/java" "$BUILD_OUT/gen" -name "*.java" > "$BUILD_OUT/sources.txt"
 javac \
     --release 8 \
@@ -73,10 +73,10 @@ javac \
     -d "$BUILD_OUT/classes" \
     @"$BUILD_OUT/sources.txt"
 
-# 4. Compile to optimized release DEX bytecode via d8 (min-api 25 = Android 7.1)
+# 4. Compile to optimized release DEX bytecode via d8 (min-api 24 = Android 7.0)
 "$BUILD_TOOLS/d8" \
     --release \
-    --min-api 25 \
+    --min-api 24 \
     --lib "$PLATFORM_JAR" \
     --output "$BUILD_OUT/dex" \
     $(find "$BUILD_OUT/classes" -name "*.class")
@@ -93,7 +93,7 @@ cp -r "$JNI_LIBS/armeabi-v7a" "$JNI_LIBS/arm64-v8a" "$JNI_LIBS/x86" "$JNI_LIBS/x
     zip -q -0 -r -u "$BUILD_OUT/unaligned.apk" lib
 )
 
-# 6. Align APK with 16KB page alignment for .so files (supports Android 7.1 through Android 16!)
+# 6. Align APK with 16KB page alignment for .so files (supports Android 7.0 through Android 16!)
 "$BUILD_TOOLS/zipalign" -P 16 -f -v 4 "$BUILD_OUT/unaligned.apk" "$BUILD_OUT/aligned.apk" > /dev/null
 
 # 7. Create persistent release/dev keystore if not present and sign APK (v1 + v2 + v3 schemes)
@@ -107,7 +107,7 @@ if [[ ! -f "$KEYSTORE" ]]; then
         -dname "CN=DriveOS Launcher, OU=Automotive, O=RustCar, L=Bangkok, C=TH" > /dev/null 2>&1
 fi
 
-FINAL_APK="$ROOT_DIR/DriveOS-Launcher-v1.2-android7.1+.apk"
+FINAL_APK="$ROOT_DIR/DriveOS-Launcher-v1.2-android7.0+.apk"
 "$BUILD_TOOLS/apksigner" sign \
     --ks "$KEYSTORE" \
     --ks-key-alias driveos \
